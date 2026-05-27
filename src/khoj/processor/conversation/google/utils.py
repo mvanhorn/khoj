@@ -280,6 +280,7 @@ def gemini_completion_with_backoff(
         cache_read_tokens=cache_read_tokens,
         thought_tokens=thought_tokens,
         usage=tracer.get("usage"),
+        requested_model=tracer.get("requested_model"),
     )
 
     # Validate the response. If empty, raise an error to retry.
@@ -385,7 +386,12 @@ async def gemini_chat_completion_with_backoff(
     output_tokens = final_chunk.usage_metadata.candidates_token_count or 0 if final_chunk else 0
     thought_tokens = final_chunk.usage_metadata.thoughts_token_count or 0 if final_chunk else 0
     tracer["usage"] = get_chat_usage_metrics(
-        model_name, input_tokens, output_tokens, thought_tokens=thought_tokens, usage=tracer.get("usage")
+        model_name,
+        input_tokens,
+        output_tokens,
+        thought_tokens=thought_tokens,
+        usage=tracer.get("usage"),
+        requested_model=tracer.get("requested_model"),
     )
 
     # Validate the response. If empty, raise an error to retry.

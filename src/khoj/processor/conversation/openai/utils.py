@@ -255,7 +255,13 @@ def completion_with_backoff(
         cost = chunk.usage.model_extra.get("estimated_cost", 0)  # Estimated costs returned by DeepInfra API
 
     tracer["usage"] = get_chat_usage_metrics(
-        model_name, input_tokens, output_tokens, cache_read_tokens, usage=tracer.get("usage"), cost=cost
+        model_name,
+        input_tokens,
+        output_tokens,
+        cache_read_tokens,
+        usage=tracer.get("usage"),
+        cost=cost,
+        requested_model=tracer.get("requested_model"),
     )
 
     # Validate the response. If empty, raise an error to retry.
@@ -418,7 +424,13 @@ async def chat_completion_with_backoff(
         if final_chunk.usage.model_extra and "estimated_cost" in final_chunk.usage.model_extra:
             cost = final_chunk.usage.model_extra.get("estimated_cost", 0)
     tracer["usage"] = get_chat_usage_metrics(
-        model_name, input_tokens, output_tokens, cache_read_tokens, usage=tracer.get("usage"), cost=cost
+        model_name,
+        input_tokens,
+        output_tokens,
+        cache_read_tokens,
+        usage=tracer.get("usage"),
+        cost=cost,
+        requested_model=tracer.get("requested_model"),
     )
 
     # Validate the response. If empty, raise an error to retry.
@@ -538,7 +550,13 @@ def responses_completion_with_backoff(
         cache_read_tokens = model_response.usage.input_tokens_details.cached_tokens
         input_tokens -= cache_read_tokens
     tracer["usage"] = get_chat_usage_metrics(
-        model_name, input_tokens, output_tokens, cache_read_tokens, usage=tracer.get("usage"), cost=cost
+        model_name,
+        input_tokens,
+        output_tokens,
+        cache_read_tokens,
+        usage=tracer.get("usage"),
+        cost=cost,
+        requested_model=tracer.get("requested_model"),
     )
 
     # Validate final aggregated text (either message or tool-calls JSON)
@@ -686,7 +704,12 @@ async def responses_chat_completion_with_backoff(
     output_tokens = last_final.usage.output_tokens if last_final and last_final.usage else 0
     cost = 0
     tracer["usage"] = get_chat_usage_metrics(
-        model_name, input_tokens, output_tokens, usage=tracer.get("usage"), cost=cost
+        model_name,
+        input_tokens,
+        output_tokens,
+        usage=tracer.get("usage"),
+        cost=cost,
+        requested_model=tracer.get("requested_model"),
     )
 
     # If there are tool calls, package them into aggregated text for tracing parity
